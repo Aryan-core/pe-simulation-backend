@@ -459,3 +459,48 @@ def get_company(company_id: int):
         raise HTTPException(status_code=404, detail="Company not found")
 
     return {"id": row[0], "name": row[1], "sector": row[2], "revenue": row[3], "ebitda": row[4], "margin": row[5], "score": row[6], "description": row[7], "opportunity": row[8], "highlights": row[9], "risks": row[10]}
+
+# ── COMPANY DOCUMENTS ──
+@app.get("/api/documents/{company_id}")
+def get_documents(company_id: int):
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("""
+        SELECT id, company_id, company_name, doc_type, file_name, file_url, uploaded_at
+        FROM company_documents
+        WHERE company_id = %s
+        ORDER BY uploaded_at DESC
+    """, (company_id,))
+    rows = cur.fetchall()
+    cur.close()
+    conn.close()
+    return [{"id": r[0], "company_id": r[1], "company_name": r[2], "doc_type": r[3], "file_name": r[4], "file_url": r[5], "uploaded_at": str(r[6])} for r in rows]
+
+@app.post("/api/documents")
+def save_document(data: dict, payload: dict = Depends(verify_token)):
+    if payload.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("""
+        INSERT INTO company_documents (company_id, company_name, doc_type, file_name, file_url)
+        VALUES (%s, %s, %s, %s, %s)
+        ON CONFLICT DO NOTHING
+        RETURNING id
+    """, (data["company_id"], data["company_name"], data["doc_type"], data["file_name"], data["file_url"]))
+    conn.commit()
+    cur.close()
+    conn.close()
+    return {"message": "Document saved"}
+
+@app.delete("/api/documents/{doc_id}")
+def delete_document(doc_id: int, payload: dict = Depends(verify_token)):
+    if payload.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("DELETE FROM company_documents WHERE id = %s", (doc_id,))
+    conn.commit()
+    cur.close()
+    conn.close()
+    return {"message": "Document deleted"}
