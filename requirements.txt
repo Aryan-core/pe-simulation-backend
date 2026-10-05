@@ -1,0 +1,29 @@
+# PE Fund Simulation — backend dependencies
+# Pinned to the versions this project is developed and tested against.
+#
+#   python3 -m venv venv && source venv/bin/activate
+#   pip install -r requirements.txt
+
+# ── API ──
+fastapi==0.128.8
+uvicorn[standard]==0.38.0
+
+# ── database ──
+psycopg2-binary==2.9.12
+
+# ── auth ──
+# bcrypt is pinned below 4.1 on purpose: passlib 1.7.4 reads bcrypt.__about__,
+# which 4.1 removed. Unpinning this breaks login with an opaque 500.
+passlib==1.7.4
+bcrypt==4.0.1
+python-jose==3.5.0
+
+# ── config ──
+python-dotenv==1.2.1
+pydantic==2.13.4
+
+# ── supabase storage (document uploads) ──
+supabase==2.31.0
+
+# ── excel model generation ──
+openpyxl==3.1.5

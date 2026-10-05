@@ -1,5 +1,32 @@
-venv/
+# ── secrets: never commit anything resembling an env file ──
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ── python ──
+venv/
+.venv/
 __pycache__/
 *.pyc
+*.pyo
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# ── local artifacts ──
+*.log
+*.sqlite3
+/generated/
+/tmp/
+
+# ── os / editor ──
 .DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# one-time handoff tooling / local backups
+handoff.sh
+.env.rotation-backup-*
